@@ -5,8 +5,6 @@ function transform(input) {
 
   const slimEvent = (event) => {
     const venue = event?.venue ?? {};
-    const performers = toArray(event?.performers);
-    const firstPerformer = performers[0] ?? {};
 
     return {
       short_title: event?.short_title ?? null,
@@ -15,11 +13,6 @@ function transform(input) {
         name: venue?.name ?? null,
         display_location: venue?.display_location ?? null,
       },
-      performers: [
-        {
-          image: firstPerformer?.image ?? null,
-        },
-      ],
     };
   };
 

@@ -1,12 +1,27 @@
 <div class="layout layout--stretch gap--large lg:gap--xlarge">
   {% if events.size > 0 %}
-  <div class="w--full">
-    <img src="{{ events.first.performers.first.image }}" class="image image-dither image--cover w--full aspect--16/9" />
-    <div class="text--center">
-      <div class="py--3 lg:py--6"><span class="title title--base lg:title--large lg:my--6" data-clamp="2" data-clamp-lg="0">{{ events.first.short_title }}</span></div>
-      <div><span class="label">{{ events.first.datetime_local | date: '%-I:%M %p %A, %B %-d, %Y' }}</span></div>
-      <div><span class="description description--base lg:description--large">{{ events.first.venue.name }}</span></div>
-      <div><span class="description description--base lg:description--large">{{ events.first.venue.display_location }}</span></div>
+  <div class="w--full flex flex--col flex--center-y gap--xlarge">
+    {% assign today_days = trmnl.system.timestamp_utc | plus: trmnl.user.utc_offset | divided_by: 86400 %}
+    {% assign event_days = events.first.datetime_local | slice: 0, 10 | append: 'T00:00:00Z' | date: '%s' | divided_by: 86400 %}
+    {% assign days_until = event_days | minus: today_days %}
+    <div class="w--full text--center lg:hidden">
+      <span class="value value--xxlarge" data-value-fit="true" data-value-fit-max-height="170">{{ events.first.short_title }}</span>
+    </div>
+    <div class="w--full text--center hidden lg:block">
+      <span class="value value--xxxlarge" data-value-fit="true" data-value-fit-max-height="280">{{ events.first.short_title }}</span>
+    </div>
+    <div class="flex flex--row flex--center-y gap--xlarge lg:pt--10">
+      <div class="outline p--2 lg:p--4 w--24 lg:w--40 text--center">
+        <div><span class="label label--small lg:label--large">{{ events.first.datetime_local | date: '%b' | upcase }}</span></div>
+        <div><span class="value value--large lg:value--xxlarge">{{ events.first.datetime_local | date: '%-d' }}</span></div>
+        <div><span class="label label--small lg:label--large">{{ events.first.datetime_local | date: '%a' | upcase }}</span></div>
+      </div>
+      <div class="flex flex--col gap--none">
+        <span class="label lg:label--xlarge">{{ events.first.datetime_local | date: '%-I:%M %p' }}</span>
+        <span class="description description--base lg:description--xlarge">{{ events.first.venue.name }}</span>
+        <span class="description description--base lg:description--xlarge">{{ events.first.venue.display_location }}</span>
+        <div class="pt--2 lg:pt--4"><span class="label label--small lg:label--large label--inverted">{% if days_until <= 0 %}Today{% elsif days_until == 1 %}Tomorrow{% else %}In {{ days_until }} days{% endif %}</span></div>
+      </div>
     </div>
   </div>
   {% if events.size > 1 %}
